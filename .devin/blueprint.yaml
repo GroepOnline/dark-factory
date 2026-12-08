@@ -20,7 +20,7 @@ knowledge:
     contents: |
       intake/QUEUE.md is the work queue. audit/smells.tsv is the close-loop
       ledger (node scripts/close-loop.mjs). docs/ carries the contracts.
-      templates/product-bootstrap/ is the new-product pack - install.ps1
+      templates/product-bootstrap/ is the new-product pack - install.sh on Linux/macOS or install.ps1 on Windows
       stamps a repo with BUGBOT.md, .cursor/, .devin/, gates -> scripts/,
       close-loop, audit/, docs/SELF-IMPROVE.md, and the factory-gate
       workflow.
