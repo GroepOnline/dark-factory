@@ -58,8 +58,8 @@ if [[ ! -d "$target_repo" ]]; then
   exit 1
 fi
 
-script_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
-target_repo="$(cd -- "$target_repo" && pwd)"
+script_dir="$(CDPATH= cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+target_repo="$(CDPATH= cd -- "$target_repo" && pwd)"
 
 sed_escape() {
   printf '%s' "$1" | sed -e 's/[\\&|]/\\&/g'
@@ -79,15 +79,19 @@ cp -f "$script_dir/cursor-settings.json" "$target_repo/.cursor/settings.json"
 cp -f "$script_dir/devin-config.json" "$target_repo/.devin/config.json"
 cp -f "$script_dir/anti-ai-ui.mdc" "$target_repo/.cursor/rules/anti-ai-ui.mdc"
 cp -f "$script_dir"/gates/*.mjs "$target_repo/scripts/"
-chmod +x "$target_repo/scripts/"*.mjs 2>/dev/null || true
+for gate in "$script_dir"/gates/*.mjs; do
+  chmod +x "$target_repo/scripts/$(basename "$gate")"
+done
 
 git_name="$(git config --global user.name 2>/dev/null || true)"
 git_email="$(git config --global user.email 2>/dev/null || true)"
 blueprint_tmp="$(mktemp)"
 trap 'rm -f "$blueprint_tmp"' EXIT
 if [[ -n "$git_name" && -n "$git_email" ]]; then
-  escaped_name="$(sed_escape "$git_name")"
-  escaped_email="$(sed_escape "$git_email")"
+  printf -v shell_name '%q' "$git_name"
+  printf -v shell_email '%q' "$git_email"
+  escaped_name="$(sed_escape "$shell_name")"
+  escaped_email="$(sed_escape "$shell_email")"
   sed \
     -e "s|{{GIT_NAME}}|$escaped_name|g" \
     -e "s|{{GIT_EMAIL}}|$escaped_email|g" \
@@ -128,16 +132,16 @@ echo "Wired package.json gate scripts when package.json exists. No visual-parity
 if ((with_design_skills)); then
   (
     cd "$target_repo" || exit 1
-    npx --yes skills add poteto/noodle --skill frontend-design
-    npx --yes skills add poteto/noodle --skill make-interfaces-feel-better
-    npx --yes skills add poteto/noodle --skill interaction-design
+    npx --yes skills add poteto/noodle --skill frontend-design --agent universal -y
+    npx --yes skills add poteto/noodle --skill make-interfaces-feel-better --agent universal -y
+    npx --yes skills add poteto/noodle --skill interaction-design --agent universal -y
   )
 fi
 
 if ((with_anti_slop)); then
   (
     cd "$target_repo" || exit 1
-    npx --yes skills add dmmulroy/anti-slop --skill install-anti-slop
+    npx --yes skills add dmmulroy/anti-slop --skill install-anti-slop --agent universal -y
   )
 fi
 
@@ -146,7 +150,7 @@ cat <<NEXT
 Next in an agent session opened on ${target_repo}:
   /create-verification-skill
   schedule daily /maintain-verification-skill
-  pin poteto-mode as the default working mode
+  pin /poteto-mode as the default working mode
 
 Do not arm Autopilot until control-<app> --help works and CI fails a deliberate illegal import.
 NEXT

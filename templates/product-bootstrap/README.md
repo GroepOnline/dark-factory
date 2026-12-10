@@ -1,6 +1,6 @@
 # Product bootstrap (copy onto a real app)
 
-Do **not** run inside dark-factory. Use `install.sh --target-repo <repo>` on Linux/macOS, `-TargetRepo` with `install.ps1` on Windows, or `scripts/new-product.ps1`.
+Do **not** run inside dark-factory. From the dark-factory checkout root, use `bash templates/product-bootstrap/install.sh --target-repo <repo>` on Linux/macOS, `-TargetRepo` with `install.ps1` on Windows, or `scripts/new-product.ps1`.
 
 For **non-web** products, skip the Vite script — copy only the pieces that apply (often Dune + BUGBOT + AGENTS + PRIVATE; skip anti-ai-ui). Layout: `docs/storage-layout.md`. Public lean tip: `docs/lean-public-tip.md`.
 
