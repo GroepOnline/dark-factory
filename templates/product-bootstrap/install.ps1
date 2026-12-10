@@ -31,7 +31,7 @@ $blueprint = Get-Content (Join-Path $PSScriptRoot "devin-blueprint.yaml") -Raw -
 if ($gitName -and $gitEmail) {
   $shellName = ConvertTo-ShSingleQuoted $gitName
   $shellEmail = ConvertTo-ShSingleQuoted $gitEmail
-  $blueprint = $blueprint -replace '\{\{GIT_NAME\}\}', $shellName -replace '\{\{GIT_EMAIL\}\}', $shellEmail
+  $blueprint = $blueprint.Replace('{{GIT_NAME}}', $shellName).Replace('{{GIT_EMAIL}}', $shellEmail)
 } else {
   $blueprint = $blueprint -replace '(?m)^  git config user\.name \{\{GIT_NAME\}\}\r?\n', '' -replace '(?m)^  git config user\.email \{\{GIT_EMAIL\}\}\r?\n', ''
   Write-Host "WARN: git user.name/user.email not set globally; cloud sessions will use the default commit identity. Set them or edit .devin/blueprint.yaml."
@@ -63,10 +63,10 @@ $privateSrc = Join-Path $PSScriptRoot "PRIVATE.product.md"
 $claudeSrc = Join-Path $PSScriptRoot "CLAUDE.product.md"
 if (Test-Path $agentsSrc) {
   $name = Split-Path $TargetRepo -Leaf
-  [IO.File]::WriteAllText((Join-Path $destRoot "AGENTS.md"), ((Get-Content $agentsSrc -Raw -Encoding UTF8) -replace '\{\{PRODUCT\}\}', $name))
-  [IO.File]::WriteAllText((Join-Path $destRoot "PRIVATE.md"), ((Get-Content $privateSrc -Raw -Encoding UTF8) -replace '\{\{PRODUCT\}\}', $name))
+  [IO.File]::WriteAllText((Join-Path $destRoot "AGENTS.md"), ((Get-Content $agentsSrc -Raw -Encoding UTF8).Replace('{{PRODUCT}}', $name)))
+  [IO.File]::WriteAllText((Join-Path $destRoot "PRIVATE.md"), ((Get-Content $privateSrc -Raw -Encoding UTF8).Replace('{{PRODUCT}}', $name)))
   if (Test-Path $claudeSrc) {
-    [IO.File]::WriteAllText((Join-Path $destRoot "CLAUDE.md"), ((Get-Content $claudeSrc -Raw -Encoding UTF8) -replace '\{\{PRODUCT\}\}', $name))
+    [IO.File]::WriteAllText((Join-Path $destRoot "CLAUDE.md"), ((Get-Content $claudeSrc -Raw -Encoding UTF8).Replace('{{PRODUCT}}', $name)))
   }
 }
 
