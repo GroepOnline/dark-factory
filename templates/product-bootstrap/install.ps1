@@ -20,11 +20,20 @@ Copy-Item -Force (Join-Path $PSScriptRoot "dune.md") (Join-Path $destCursor "dun
 Copy-Item -Force (Join-Path $PSScriptRoot "cursor-settings.json") (Join-Path $destCursor "settings.json")
 $gitName = (git config --global user.name)
 $gitEmail = (git config --global user.email)
+
+function ConvertTo-ShSingleQuoted([string]$Value) {
+  $singleQuote = [string][char]39
+  $escapedQuote = $singleQuote + "\" + $singleQuote + $singleQuote
+  return $singleQuote + ($Value -replace "'", $escapedQuote) + $singleQuote
+}
+
 $blueprint = Get-Content (Join-Path $PSScriptRoot "devin-blueprint.yaml") -Raw -Encoding UTF8
 if ($gitName -and $gitEmail) {
-  $blueprint = $blueprint -replace '\{\{GIT_NAME\}\}', $gitName -replace '\{\{GIT_EMAIL\}\}', $gitEmail
+  $shellName = ConvertTo-ShSingleQuoted $gitName
+  $shellEmail = ConvertTo-ShSingleQuoted $gitEmail
+  $blueprint = $blueprint -replace '\{\{GIT_NAME\}\}', $shellName -replace '\{\{GIT_EMAIL\}\}', $shellEmail
 } else {
-  $blueprint = $blueprint -replace '(?m)^  git config user\.name "\{\{GIT_NAME\}\}"\r?\n', '' -replace '(?m)^  git config user\.email "\{\{GIT_EMAIL\}\}"\r?\n', ''
+  $blueprint = $blueprint -replace '(?m)^  git config user\.name \{\{GIT_NAME\}\}\r?\n', '' -replace '(?m)^  git config user\.email \{\{GIT_EMAIL\}\}\r?\n', ''
   Write-Host "WARN: git user.name/user.email not set globally; cloud sessions will use the default commit identity. Set them or edit .devin/blueprint.yaml."
 }
 [IO.File]::WriteAllText((Join-Path $destDevin "blueprint.yaml"), $blueprint)

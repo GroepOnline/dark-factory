@@ -98,8 +98,8 @@ if [[ -n "$git_name" && -n "$git_email" ]]; then
     "$script_dir/devin-blueprint.yaml" > "$blueprint_tmp"
 else
   sed \
-    -e '/git config user\.name "{{GIT_NAME}}"/d' \
-    -e '/git config user\.email "{{GIT_EMAIL}}"/d' \
+    -e '/git config user\.name {{GIT_NAME}}/d' \
+    -e '/git config user\.email {{GIT_EMAIL}}/d' \
     "$script_dir/devin-blueprint.yaml" > "$blueprint_tmp"
   echo "WARN: git user.name/user.email not set globally; cloud sessions will use the default commit identity." >&2
 fi
