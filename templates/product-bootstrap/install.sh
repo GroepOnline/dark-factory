@@ -127,7 +127,7 @@ echo "Wired package.json gate scripts when package.json exists. No visual-parity
 
 if ((with_design_skills)); then
   (
-    cd "$target_repo"
+    cd "$target_repo" || exit 1
     npx --yes skills add poteto/noodle --skill frontend-design
     npx --yes skills add poteto/noodle --skill make-interfaces-feel-better
     npx --yes skills add poteto/noodle --skill interaction-design
@@ -136,7 +136,7 @@ fi
 
 if ((with_anti_slop)); then
   (
-    cd "$target_repo"
+    cd "$target_repo" || exit 1
     npx --yes skills add dmmulroy/anti-slop --skill install-anti-slop
   )
 fi
