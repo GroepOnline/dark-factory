@@ -42,6 +42,13 @@ jobs:
         run: node scripts/close-loop.mjs doctor
       - name: Mojibake check
         run: node scripts/check-mojibake.mjs
+      - name: JavaScript syntax check
+        run: |
+          set -euo pipefail
+          while IFS= read -r -d '' f; do
+            node --check "$f"
+          done < <(git ls-files -z '*.mjs' '*.js')
+          echo "ok: all tracked JS/MJS files parse cleanly"
       - name: No 0.0.0.0 listen binds in handoff server
         run: |
           set -euo pipefail
