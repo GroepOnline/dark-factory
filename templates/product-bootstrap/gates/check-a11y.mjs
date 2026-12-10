@@ -4,7 +4,7 @@
  *
  * PRODUCT_GENERIC_A11Y
  *
- * Launch (optional): CONTROL_CLI, or the first .cursor/skills/verify-*/control-*.mjs
+ * Launch (optional): CONTROL_CLI, or the first .cursor/skills/verify-<app>/control-<app>.mjs
  * Base URL: APP_BASE (default http://127.0.0.1:5173)
  *
  * Does not invent visual-parity. Does not call a product control CLI by name.
