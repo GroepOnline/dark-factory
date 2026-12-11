@@ -122,11 +122,13 @@ for pair in \
   fi
 done
 
-cp -f "$script_dir/audit/smells.tsv" "$target_repo/audit/smells.tsv"
+if [[ ! -e "$target_repo/audit/smells.tsv" && ! -L "$target_repo/audit/smells.tsv" ]]; then
+  cp "$script_dir/audit/smells.tsv" "$target_repo/audit/smells.tsv"
+fi
 cp -f "$script_dir/SELF-IMPROVE.product.md" "$target_repo/docs/SELF-IMPROVE.md"
 cp -f "$script_dir/factory-gate.product.yml" "$target_repo/.github/workflows/factory-gate.yml"
 
-echo "Copied BUGBOT.md, .cursor/dune.md, .cursor/settings.json, .cursor/rules/anti-ai-ui.mdc, gates/*.mjs -> scripts/, .devin/blueprint.yaml, .devin/config.json, AGENTS.md, CLAUDE.md, PRIVATE.md, audit/smells.tsv, docs/SELF-IMPROVE.md, .github/workflows/factory-gate.yml"
+echo "Copied BUGBOT.md, .cursor/dune.md, .cursor/settings.json, .cursor/rules/anti-ai-ui.mdc, gates/*.mjs -> scripts/, .devin/blueprint.yaml, .devin/config.json, AGENTS.md, CLAUDE.md, PRIVATE.md, docs/SELF-IMPROVE.md, .github/workflows/factory-gate.yml"
 echo "Wired package.json gate scripts when package.json exists. No visual-parity (needs baselines)."
 
 if ((with_design_skills)); then
