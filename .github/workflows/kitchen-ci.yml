@@ -14,6 +14,8 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
+      - name: Product bootstrap installer regression tests
+        run: GIT_CONFIG_GLOBAL=/dev/null python3 templates/product-bootstrap/test_install_scripts.py -v
       - name: Fail on absolute Windows user paths in tracked files
         run: |
           set -euo pipefail
