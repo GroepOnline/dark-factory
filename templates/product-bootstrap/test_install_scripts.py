@@ -1,4 +1,5 @@
 import os
+import shutil
 import subprocess
 import tempfile
 import unittest
@@ -41,6 +42,32 @@ class InstallScriptTests(unittest.TestCase):
             self.assertEqual(result.returncode, 0, result.stderr + result.stdout)
             self.assertTrue((target / ".devin" / "blueprint.yaml").is_file())
             self.assertTrue((target / "BUGBOT.md").is_file())
+
+    def test_bash_installer_refuses_the_containing_kitchen_repo(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "kitchen"
+            pack = root / "templates" / "product-bootstrap"
+            shutil.copytree(ROOT, pack)
+            sentinel = root / "BUGBOT.md"
+            sentinel.write_text("kitchen canonical file\n", encoding="utf-8")
+
+            result = subprocess.run(
+                ["bash", str(pack / "install.sh"), "--target-repo", "."],
+                cwd=root,
+                text=True,
+                capture_output=True,
+            )
+
+            self.assertNotEqual(result.returncode, 0, result.stdout)
+            self.assertIn("inside the repository that contains the installer", result.stderr)
+            self.assertEqual(sentinel.read_text(encoding="utf-8"), "kitchen canonical file\n")
+
+    def test_powershell_installer_has_the_same_self_install_guard(self):
+        script = (ROOT / "install.ps1").read_text(encoding="utf-8")
+
+        self.assertIn("inside the repository that contains the installer", script)
+        self.assertIn("Resolve-Path", script)
+
 
 
 if __name__ == "__main__":

@@ -8,6 +8,9 @@ param(
 
 $ErrorActionPreference = "Stop"
 if (-not (Test-Path $TargetRepo)) { throw "TargetRepo not found: $TargetRepo" }
+$TargetRepo = (Resolve-Path $TargetRepo).ProviderPath
+$installerRepoRoot = (Resolve-Path (Join-Path $PSScriptRoot "..\..")).ProviderPath
+if ($TargetRepo -ieq $installerRepoRoot) { throw "Refusing to install inside the repository that contains the installer: $TargetRepo" }
 
 $destCursor = Join-Path $TargetRepo ".cursor"
 $destDevin = Join-Path $TargetRepo ".devin"
