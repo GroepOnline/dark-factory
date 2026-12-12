@@ -17,7 +17,7 @@ function Resolve-FinalPath([string]$Path) {
     if ($item.PSObject.Properties["LinkTarget"] -and $item.LinkTarget) { $linkTarget = $item.LinkTarget }
     elseif ($item.PSObject.Properties["Target"] -and $item.Target) { $linkTarget = @($item.Target)[0] }
     if (-not $linkTarget) { return $current }
-    if (-not [IO.Path]::IsPathRooted($linkTarget)) { $linkTarget = Join-Path (Split-Path -LiteralPath $current -Parent) $linkTarget }
+    if (-not [IO.Path]::IsPathRooted($linkTarget)) { $linkTarget = Join-Path (Split-Path -LiteralPath $current) $linkTarget }
     $current = [IO.Path]::GetFullPath($linkTarget)
   }
   throw "Too many directory links while resolving $Path"
@@ -92,7 +92,10 @@ $auditDir = Join-Path $destRoot "audit"
 $docsDir = Join-Path $destRoot "docs"
 $wfDir = Join-Path $destRoot ".github\workflows"
 New-Item -ItemType Directory -Force $auditDir, $docsDir, $wfDir | Out-Null
-Copy-Item -Force -LiteralPath (Join-Path $PSScriptRoot "audit\smells.tsv") -Destination (Join-Path $auditDir "smells.tsv")
+$auditLedger = Join-Path $auditDir "smells.tsv"
+if (-not (Test-Path -LiteralPath $auditLedger)) {
+  [System.IO.File]::Copy((Join-Path $PSScriptRoot "audit\smells.tsv"), $auditLedger, $false)
+}
 Copy-Item -Force -LiteralPath (Join-Path $PSScriptRoot "SELF-IMPROVE.product.md") -Destination (Join-Path $docsDir "SELF-IMPROVE.md")
 Copy-Item -Force -LiteralPath (Join-Path $PSScriptRoot "factory-gate.product.yml") -Destination (Join-Path $wfDir "factory-gate.yml")
 
