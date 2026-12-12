@@ -80,6 +80,13 @@ class InstallScriptTests(unittest.TestCase):
         self.assertIn("Resolve-FinalPath", script)
         self.assertIn("LinkTarget", script)
 
+    def test_powershell_installer_canonicalizes_parent_links_before_relative_targets(self):
+        script = (ROOT / "install.ps1").read_text(encoding="utf-8")
+
+        self.assertIn("$parent = [IO.Path]::GetDirectoryName($full)", script)
+        self.assertIn("$canonicalParent = Resolve-FinalPath -Path $parent -Depth ($Depth + 1)", script)
+        self.assertIn("$full = Join-Path $canonicalParent $leaf", script)
+
 
     def test_powershell_installer_uses_literal_paths_after_link_resolution(self):
         script = (ROOT / "install.ps1").read_text(encoding="utf-8")

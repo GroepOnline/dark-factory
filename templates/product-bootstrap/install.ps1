@@ -9,18 +9,22 @@ param(
 $ErrorActionPreference = "Stop"
 if (-not (Test-Path -LiteralPath $TargetRepo)) { throw "TargetRepo not found: $TargetRepo" }
 
-function Resolve-FinalPath([string]$Path) {
-  $current = [IO.Path]::GetFullPath($Path)
-  for ($i = 0; $i -lt 20; $i++) {
-    $item = Get-Item -LiteralPath $current -Force
-    $linkTarget = $null
-    if ($item.PSObject.Properties["LinkTarget"] -and $item.LinkTarget) { $linkTarget = $item.LinkTarget }
-    elseif ($item.PSObject.Properties["Target"] -and $item.Target) { $linkTarget = @($item.Target)[0] }
-    if (-not $linkTarget) { return $current }
-    if (-not [IO.Path]::IsPathRooted($linkTarget)) { $linkTarget = Join-Path (Split-Path -LiteralPath $current) $linkTarget }
-    $current = [IO.Path]::GetFullPath($linkTarget)
+function Resolve-FinalPath([string]$Path, [int]$Depth = 0) {
+  if ($Depth -gt 64) { throw "Too many directory links while resolving $Path" }
+  $full = [IO.Path]::GetFullPath($Path)
+  $parent = [IO.Path]::GetDirectoryName($full)
+  if ($parent) {
+    $canonicalParent = Resolve-FinalPath -Path $parent -Depth ($Depth + 1)
+    $leaf = [IO.Path]::GetFileName($full)
+    $full = Join-Path $canonicalParent $leaf
   }
-  throw "Too many directory links while resolving $Path"
+  $item = Get-Item -LiteralPath $full -Force
+  $linkTarget = $null
+  if ($item.PSObject.Properties["LinkTarget"] -and $item.LinkTarget) { $linkTarget = $item.LinkTarget }
+  elseif ($item.PSObject.Properties["Target"] -and $item.Target) { $linkTarget = @($item.Target)[0] }
+  if (-not $linkTarget) { return $full }
+  if (-not [IO.Path]::IsPathRooted($linkTarget)) { $linkTarget = Join-Path (Split-Path -LiteralPath $full) $linkTarget }
+  return Resolve-FinalPath -Path $linkTarget -Depth ($Depth + 1)
 }
 
 $TargetRepo = Resolve-FinalPath (Resolve-Path -LiteralPath $TargetRepo).ProviderPath
