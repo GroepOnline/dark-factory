@@ -81,6 +81,25 @@ class InstallScriptTests(unittest.TestCase):
         self.assertIn("LinkTarget", script)
 
 
+    def test_powershell_installer_uses_literal_paths_after_link_resolution(self):
+        script = (ROOT / "install.ps1").read_text(encoding="utf-8")
+
+        for wildcard_aware in (
+            "Test-Path $TargetRepo",
+            "(Resolve-Path $TargetRepo)",
+            "Copy-Item -Force (Join-Path",
+            "Get-Content (Join-Path",
+            "Test-Path $gatesDir",
+            "Test-Path $pkg",
+            "Test-Path $wire",
+            "Get-ChildItem -Path $gatesDir",
+            "Copy-Item -Force $_.FullName",
+            "Push-Location $TargetRepo",
+        ):
+            self.assertNotIn(wildcard_aware, script)
+        self.assertIn("Push-Location -LiteralPath $TargetRepo", script)
+
+
 
 if __name__ == "__main__":
     unittest.main()
