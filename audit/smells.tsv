@@ -71,3 +71,4 @@ ts	source	workspace	smell	n	action	evidence
 2026-12-12T14:23:13.393Z	devin	dark-factory-pr1	relative-symlink-parent-alias	1	note	PowerShell self-install guard did not canonicalize parent links before resolving relative link targets; recursive path canonicalization now covers parent junctions
 2026-12-12T14:23:52.608Z	devin	dark-factory-pr1	wrong-pr-branch-push	1	note	Review fix was first pushed to a newly created non-PR branch, then corrected onto feature/bash-bootstrap-installer and the accidental ref was deleted
 2026-12-12T14:24:46.761Z	devin	dark-factory-pr1	unpinned-checkout-action	1	note	Hosted CI failed before checkout because org policy requires full-length action SHAs; regression coverage now rejects mutable actions/checkout refs
+2026-12-12T14:29:52.613Z	devin	dark-factory-pr1	volume-mount-link-target	1	note	Folder-mounted volume junction targets can surface as Volume{GUID}; normalized them to explicit volume roots before rooted-path handling

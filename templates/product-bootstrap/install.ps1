@@ -23,6 +23,7 @@ function Resolve-FinalPath([string]$Path, [int]$Depth = 0) {
   if ($item.PSObject.Properties["LinkTarget"] -and $item.LinkTarget) { $linkTarget = $item.LinkTarget }
   elseif ($item.PSObject.Properties["Target"] -and $item.Target) { $linkTarget = @($item.Target)[0] }
   if (-not $linkTarget) { return $full }
+  if ($linkTarget -match '^Volume\{[0-9a-fA-F-]+\}\\?$') { $linkTarget = '\\?\' + $linkTarget }
   if (-not [IO.Path]::IsPathRooted($linkTarget)) { $linkTarget = Join-Path (Split-Path -LiteralPath $full) $linkTarget }
   return Resolve-FinalPath -Path $linkTarget -Depth ($Depth + 1)
 }

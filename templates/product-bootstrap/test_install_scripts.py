@@ -87,6 +87,12 @@ class InstallScriptTests(unittest.TestCase):
         self.assertIn("$canonicalParent = Resolve-FinalPath -Path $parent -Depth ($Depth + 1)", script)
         self.assertIn("$full = Join-Path $canonicalParent $leaf", script)
 
+    def test_powershell_installer_normalizes_folder_mounted_volume_targets(self):
+        script = (ROOT / "install.ps1").read_text(encoding="utf-8")
+
+        self.assertIn("$linkTarget -match '^Volume\\{[0-9a-fA-F-]+\\}\\\\?$'", script)
+        self.assertIn("$linkTarget = '\\\\?\\' + $linkTarget", script)
+
 
     def test_powershell_installer_uses_literal_paths_after_link_resolution(self):
         script = (ROOT / "install.ps1").read_text(encoding="utf-8")
