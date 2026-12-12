@@ -17,7 +17,7 @@ function Resolve-FinalPath([string]$Path) {
     if ($item.PSObject.Properties["LinkTarget"] -and $item.LinkTarget) { $linkTarget = $item.LinkTarget }
     elseif ($item.PSObject.Properties["Target"] -and $item.Target) { $linkTarget = @($item.Target)[0] }
     if (-not $linkTarget) { return $current }
-    if (-not [IO.Path]::IsPathRooted($linkTarget)) { $linkTarget = Join-Path (Split-Path -LiteralPath $current -Parent) $linkTarget }
+    if (-not [IO.Path]::IsPathRooted($linkTarget)) { $linkTarget = Join-Path (Split-Path -LiteralPath $current) $linkTarget }
     $current = [IO.Path]::GetFullPath($linkTarget)
   }
   throw "Too many directory links while resolving $Path"
