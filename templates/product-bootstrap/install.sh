@@ -59,8 +59,8 @@ if [[ ! -d "$target_repo" ]]; then
 fi
 
 script_dir="$(CDPATH= cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
-target_repo="$(CDPATH= cd -- "$target_repo" && pwd)"
-installer_repo_root="$(CDPATH= cd -- "$script_dir/../.." && pwd)"
+target_repo="$(CDPATH= cd -- "$target_repo" && pwd -P)"
+installer_repo_root="$(CDPATH= cd -- "$script_dir/../.." && pwd -P)"
 if [[ "$target_repo" == "$installer_repo_root" ]]; then
   echo "Refusing to install inside the repository that contains the installer: $target_repo" >&2
   exit 1

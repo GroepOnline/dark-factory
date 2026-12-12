@@ -8,8 +8,23 @@ param(
 
 $ErrorActionPreference = "Stop"
 if (-not (Test-Path $TargetRepo)) { throw "TargetRepo not found: $TargetRepo" }
-$TargetRepo = (Resolve-Path $TargetRepo).ProviderPath
-$installerRepoRoot = (Resolve-Path (Join-Path $PSScriptRoot "..\..")).ProviderPath
+
+function Resolve-FinalPath([string]$Path) {
+  $current = [IO.Path]::GetFullPath($Path)
+  for ($i = 0; $i -lt 20; $i++) {
+    $item = Get-Item -LiteralPath $current -Force
+    $linkTarget = $null
+    if ($item.PSObject.Properties["LinkTarget"] -and $item.LinkTarget) { $linkTarget = $item.LinkTarget }
+    elseif ($item.PSObject.Properties["Target"] -and $item.Target) { $linkTarget = @($item.Target)[0] }
+    if (-not $linkTarget) { return $current }
+    if (-not [IO.Path]::IsPathRooted($linkTarget)) { $linkTarget = Join-Path (Split-Path $current -Parent) $linkTarget }
+    $current = [IO.Path]::GetFullPath($linkTarget)
+  }
+  throw "Too many directory links while resolving $Path"
+}
+
+$TargetRepo = Resolve-FinalPath (Resolve-Path $TargetRepo).ProviderPath
+$installerRepoRoot = Resolve-FinalPath (Resolve-Path (Join-Path $PSScriptRoot "..\..")).ProviderPath
 if ($TargetRepo -ieq $installerRepoRoot) { throw "Refusing to install inside the repository that contains the installer: $TargetRepo" }
 
 $destCursor = Join-Path $TargetRepo ".cursor"

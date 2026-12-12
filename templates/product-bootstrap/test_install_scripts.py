@@ -62,11 +62,23 @@ class InstallScriptTests(unittest.TestCase):
             self.assertIn("inside the repository that contains the installer", result.stderr)
             self.assertEqual(sentinel.read_text(encoding="utf-8"), "kitchen canonical file\n")
 
+            alias = Path(tmp) / "kitchen-alias"
+            alias.symlink_to(root, target_is_directory=True)
+            aliased = subprocess.run(
+                ["bash", str(pack / "install.sh"), "--target-repo", str(alias)],
+                cwd=root,
+                text=True,
+                capture_output=True,
+            )
+            self.assertNotEqual(aliased.returncode, 0, aliased.stdout)
+            self.assertEqual(sentinel.read_text(encoding="utf-8"), "kitchen canonical file\n")
+
     def test_powershell_installer_has_the_same_self_install_guard(self):
         script = (ROOT / "install.ps1").read_text(encoding="utf-8")
 
         self.assertIn("inside the repository that contains the installer", script)
-        self.assertIn("Resolve-Path", script)
+        self.assertIn("Resolve-FinalPath", script)
+        self.assertIn("LinkTarget", script)
 
 
 
