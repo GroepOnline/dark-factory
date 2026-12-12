@@ -92,7 +92,10 @@ $auditDir = Join-Path $destRoot "audit"
 $docsDir = Join-Path $destRoot "docs"
 $wfDir = Join-Path $destRoot ".github\workflows"
 New-Item -ItemType Directory -Force $auditDir, $docsDir, $wfDir | Out-Null
-Copy-Item -Force -LiteralPath (Join-Path $PSScriptRoot "audit\smells.tsv") -Destination (Join-Path $auditDir "smells.tsv")
+$auditLedger = Join-Path $auditDir "smells.tsv"
+if (-not (Test-Path -LiteralPath $auditLedger)) {
+  [System.IO.File]::Copy((Join-Path $PSScriptRoot "audit\smells.tsv"), $auditLedger, $false)
+}
 Copy-Item -Force -LiteralPath (Join-Path $PSScriptRoot "SELF-IMPROVE.product.md") -Destination (Join-Path $docsDir "SELF-IMPROVE.md")
 Copy-Item -Force -LiteralPath (Join-Path $PSScriptRoot "factory-gate.product.yml") -Destination (Join-Path $wfDir "factory-gate.yml")
 
