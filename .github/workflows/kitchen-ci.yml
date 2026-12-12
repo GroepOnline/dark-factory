@@ -7,13 +7,20 @@ on:
     branches: [main, master]
   pull_request:
 
+permissions:
+  contents: read
+
 jobs:
   visibility:
-    runs-on: [self-hosted, linux, x64, dark-factory]
+    runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
         with:
           fetch-depth: 0
+      - name: Product bootstrap installer regression tests
+        run: GIT_CONFIG_GLOBAL=/dev/null python3 templates/product-bootstrap/test_install_scripts.py -v
+      - name: CI routing regression tests
+        run: python3 tests/test_ci_routing.py -v
       - name: Fail on absolute Windows user paths in tracked files
         run: |
           set -euo pipefail
